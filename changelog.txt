@@ -10,6 +10,7 @@ Legend
 
 2026-11-13 v14.5.0
 -------------------
+* publish: the GUI label of `--no-keep-manifest` read "Reuse manifest", but ticking it stopped reusing the previous release manifest; now "No manifest reuse"
 - publish: `-T`/`--target` option, publish transports always target the connected system itself
 + open SAP action locks an action could not release are released again when a command ends, before closing the system connection
 ! trm-core 11.5.0
