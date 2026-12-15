@@ -329,6 +329,7 @@ export class Install extends AbstractCommand {
         const result = await install({
             contextData: {
                 logTemporaryFolder: getTempFolder(),
+                transLogFolder: getTempFolder(),
                 noInquirer: !this.args.prompts,
                 systemPackages: packages,
                 simulate: this.args.simulate,

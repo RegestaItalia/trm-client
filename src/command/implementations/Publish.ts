@@ -12,7 +12,6 @@ export class Publish extends AbstractCommand {
 
     private static readonly releaseOptions = [
         option("-P, --sap-package <sap package>", { name: "sapPackage", label: "SAP package", description: "SAP package that owns the release objects.", control: "sap-package-picker" }),
-        option("-T, --target <target>", { name: "target", label: "Transport target", description: "Target system for release transports.", control: "transport-target-picker" }),
         option("--no-lang-tr", { name: "langTr", label: "No language transport", description: "Skip language transport generation.", control: "checkbox", defaultValue: true, negated: true }),
         option("--no-cust-tr", { name: "custTr", label: "No customizing transport", description: "Skip customizing transports generation.", control: "checkbox", defaultValue: true, negated: true }),
         option("--cust <customizing>", { name: "cust", label: "Customizing transports", description: "Customizing transport requests, separated by commas.", multiple: true }),
@@ -54,7 +53,7 @@ export class Publish extends AbstractCommand {
                 option("--private", { name: "private", label: "Private", description: "Mark the package as private. Registry visibility may not be changeable after the first publish.", control: "checkbox" }),
                 option("--public", { name: "public", label: "Public", description: "Publish with public visibility, including when prompts are disabled.", control: "checkbox" }),
                 option("--readme <readme>", { name: "readme", label: "Readme", description: "Release readme as Markdown, or a path to a Markdown file.", control: "textarea" }),
-                option("--no-keep-manifest", { name: "keepManifest", label: "Reuse manifest", description: "Do not reuse values from the previous release manifest.", control: "checkbox", defaultValue: true, negated: true }),
+                option("--no-keep-manifest", { name: "keepManifest", label: "No manifest reuse", description: "Do not reuse values from the previous release manifest.", control: "checkbox", defaultValue: true, negated: true }),
                 option("--drop-cust <customizing>", { name: "dropCust", label: "Drop carried-over customizing", description: "Customizing transports of the previous release not to carry over, separated by commas, or \"all\".", multiple: true }),
                 ...Publish.releaseOptions
             ],
@@ -162,9 +161,6 @@ export class Publish extends AbstractCommand {
                 dropCustomizingTransports: this.parseArrayArg('dropCust'),
                 readme: this.parseTextArg('readme'),
                 changelog: this.parseTextArg('changelog')
-            },
-            systemData: {
-                transportTarget: this.args.target
             }
         });
         const manifest = result.trmPackage.manifest.get();

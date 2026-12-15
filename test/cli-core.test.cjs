@@ -62,13 +62,17 @@ test('installation variants forward current options and lockfile paths', async (
         assert.equal(!!result.packageData.overwrite, name === 'update');
         if (name === 'clean-install') assert.ok(result.installData.checks.lockfile instanceof Lockfile);
         assert.ok(!('r3transOptions' in result.contextData));
-        assert.ok(!('noObjectTypes' in result.installData.checks));
+        assert.equal(result.installData.checks.noObjectTypes, false);
+        assert.equal(result.contextData.transLogFolder, tempDir);
         assert.ok(!('installTransport' in result.installData));
     }
     const { command, values } = parse(commands.Install, 'install', ['demo']);
     await command.run(values, { registry, systemPackages });
     assert.equal(input().installData.checks.noEngines, false);
     assert.equal(input().contextData.noInquirer, false);
+    const noObjTypes = parse(commands.Install, 'install', ['demo', '--no-obj-types']);
+    await noObjTypes.command.run(noObjTypes.values, { registry, systemPackages });
+    assert.equal(input().installData.checks.noObjectTypes, true);
 });
 
 test('import resolves an extensionless local artifact and uses install options', async () => {
@@ -188,7 +192,7 @@ test('uninstall invokes the new action with validation and landscape options', a
     const { command, values } = parse(commands.Uninstall, 'uninstall', ['demo', '--no-prompts', '--no-dependants', '--ignore-dirty', '--landscape-tr-target', 'QAS', '--ignore-import-errors']);
     await command.run(values, { registry, systemPackages });
     assert.deepEqual(input(), {
-        contextData: { systemPackages, noInquirer: true },
+        contextData: { systemPackages, noInquirer: true, transLogFolder: tempDir },
         packageData: { name: 'demo', registry },
         uninstallData: { checks: { noDependants: true, ignoreDirty: true }, landscapeTransport: { targetSystem: 'QAS' }, ignoreImportErrors: true }
     });
@@ -229,7 +233,7 @@ test('removed install options are absent for all installation variants', () => {
         const metadata = commands.getCommandMetadata(name);
         assert.ok(!metadata.requirements.requiresR3trans);
         for (const flag of ['--no-obj-type', '--no-install-tr', '--install-tr-target']) {
-            assert.ok(!metadata.options.some(option => option.flags.includes(flag)));
+            assert.ok(!metadata.options.some(option => option.flags.split(/[\s,]+/).includes(flag)));
         }
     }
 });

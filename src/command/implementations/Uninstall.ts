@@ -1,6 +1,7 @@
 import { Logger } from "trm-commons";
 import { uninstall } from "trm-core";
 import { AbstractCommand } from "../AbstractCommand";
+import { getTempFolder } from "../../utils";
 import { CommandMetadata } from "../metadata/CommandMetadata";
 import { argument, option } from "../metadata/helpers";
 
@@ -31,7 +32,8 @@ export class Uninstall extends AbstractCommand {
         const result = await uninstall({
             contextData: {
                 systemPackages: await this.getSystemPackages(),
-                noInquirer: !this.args.prompts
+                noInquirer: !this.args.prompts,
+                transLogFolder: getTempFolder()
             },
             packageData: { name: this.args.package, registry: this.getRegistry() },
             uninstallData: {

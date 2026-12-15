@@ -1,6 +1,6 @@
 import { Command, Option } from "commander";
 import { RegisterCommandOpts } from "./RegisterCommandOpts";
-import { checkCliUpdate, GlobalContext, getLogFolder, logError, CliVersionStatus, DummyConnector, JsonLogger } from "../utils";
+import { checkCliUpdate, GlobalContext, getLogFolder, logError, CliVersionStatus, DummyConnector, JsonLogger, getClientVersion, isFullLogOnSystemEnabled } from "../utils";
 import { LoggerType } from "./LoggerType";
 import { InquirerType } from "./InquirerType";
 import * as Core from "trm-core";
@@ -530,6 +530,14 @@ export abstract class AbstractCommand {
         }
     }
 
+    /** Setting fullLogOnSystem: whether trm-core saves the full log of an action on the system. */
+    private static applyFullLogSetting(): void {
+        // an older trm-core has no full log to turn off
+        if (typeof (Core as any).setActionOutputEnabled === 'function') {
+            (Core as any).setActionOutputEnabled(isFullLogOnSystemEnabled());
+        }
+    }
+
     public async run(args: any = {}, options: AbstractCommandRunOptions = {}): Promise<void> {
         this.args = this.normalizeArgs(args);
         this.onArgs(); // optionally used in implementations to trigger some changes based on args
@@ -537,6 +545,8 @@ export abstract class AbstractCommand {
         if (options.systemPackages !== undefined) {
             this.systemPackages = options.systemPackages;
         }
+        // a host running commands (e.g. a GUI) changes the setting between commands
+        AbstractCommand.applyFullLogSetting();
         try{
             await this.handler();
         }catch(e){
@@ -550,14 +560,21 @@ export abstract class AbstractCommand {
         this.args = this.parseCommandArgs(args);
         this.onArgs(); // optionally used in implementations to trigger some changes based on args
         try {
+            // the session log names the client and its command line (secrets masked): -p and -A carry secrets
+            Core.setHostInfo({ name: 'trm-client', version: getClientVersion(), argv: process.argv, secretOptions: ['-p', '-A'] });
+            // the logger exists before the plugins load, so the log file has what they log
+            const logger = this.getLogger(this.args.logger, this.args.debug, this.args.loggerOutDir);
+            Commons.Logger.logger = logger;
+            if (logger instanceof JsonLogger) {
+                logger.captureConsole();
+            }
             await GlobalContext.getInstance().load();
+            AbstractCommand.applyFullLogSetting();
             await Commons.Plugin.call<{ core: typeof Core }>("client", "loadCore", { core: Core });
             await Commons.Plugin.call<{ commons: typeof Commons }>("client", "loadCommons", { commons: Commons });
             Commons.Inquirer.inquirer = this.getInquirer(InquirerType.CLI);
-            Commons.Logger.logger = this.getLogger(this.args.logger, this.args.debug, this.args.loggerOutDir);
-            if (Commons.Logger.logger instanceof JsonLogger) {
-                Commons.Logger.logger.captureConsole();
-            }
+            // the client's logger, even if a plugin set another one
+            Commons.Logger.logger = logger;
             this.ignoredOptions.forEach(o => Commons.Logger.warning(`Option "${o}" is not supported by this command and has no effect.`));
 
             if (process.platform !== 'win32' && process.platform !== 'darwin' && process.platform !== 'linux') {
@@ -684,6 +701,8 @@ export abstract class AbstractCommand {
             exitCode = 1;
         } finally {
             if (Core.SystemConnector.systemConnector) {
+                // extra guard: retry locks an action could not release (never throws)
+                await Core.releaseOpenActionLocks();
                 try {
                     await Core.SystemConnector.closeConnection();
                 } catch (e) {
