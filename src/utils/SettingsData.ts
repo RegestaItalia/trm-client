@@ -10,5 +10,7 @@ export type SettingsData = {
     r3transDocker?: boolean,
     r3transDockerName?: string,
     /** Send opt-in, anonymous telemetry to the registry after installs. Defaults to false. */
-    telemetry: boolean
+    telemetry: boolean,
+    /** Save the full log of each TRM action on the system (transaction /ATRM/LOG). Defaults to true. */
+    fullLogOnSystem: boolean
 }

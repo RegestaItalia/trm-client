@@ -13,6 +13,10 @@ export class DummyConnector implements ISystemConnector {
     logActionStart = async () => this._throw();
     logActionEnd = async () => this._throw();
     logTransportEvents = async () => this._throw();
+    logActionOutput = async () => this._throw();
+    invalidateMetadata = () => undefined;
+    resetTableBuffer = async () => this._throw();
+    getClient = async () => this._throw();
     getTrmPackageData = async () => this._throw();
     getNamespacePackages = async () => this._throw();
     getInstallTransports = async () => this._throw();

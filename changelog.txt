@@ -10,6 +10,10 @@ Legend
 
 2026-11-13 v14.5.0
 -------------------
++ log: the session environment (client version, trm-core and trm-commons versions, Node.js, OS, OS user, hostname, command line with -p, -A and other secrets masked, plugins with versions, connection) is logged as debug messages at the first action: in the log file (cli_log) and in the full log saved on SAP
+* log: the plugin loading messages were lost, logged before the logger was created
++ fullLogOnSystem setting (default true): when disabled (`trm settings -s fullLogOnSystem=false`), the full log of an action is not saved on SAP; the action log (transaction /ATRM/LOG) is still written
+! trm-commons 5.8.0
 * publish: the GUI label of `--no-keep-manifest` read "Reuse manifest", but ticking it stopped reusing the previous release manifest; now "No manifest reuse"
 - publish: `-T`/`--target` option, publish transports always target the connected system itself
 + open SAP action locks an action could not release are released again when a command ends, before closing the system connection

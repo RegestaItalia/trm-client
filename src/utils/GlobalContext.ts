@@ -156,7 +156,8 @@ export class GlobalContext {
             guiRegistryAutoConnectAlias: registryAliases.length === 1 ? registryAliases[0].alias : undefined,
             guiSystemAutoConnect: false,
             sapLandscape,
-            telemetry: false
+            telemetry: false,
+            fullLogOnSystem: true
         }
     }
 
@@ -184,6 +185,10 @@ export class GlobalContext {
             }
             if (settingsData.telemetry === undefined) {
                 settingsData.telemetry = defaultSettings.telemetry;
+                this.generateSettingsFile(settingsData, filePath);
+            }
+            if (settingsData.fullLogOnSystem === undefined) {
+                settingsData.fullLogOnSystem = defaultSettings.fullLogOnSystem;
                 this.generateSettingsFile(settingsData, filePath);
             }
             if (!settingsData.guiRegistryAutoConnectAlias) {

@@ -19,3 +19,4 @@ export * from "./JsonLogger";
 export * from "./getInstalledPackage";
 export * from "./registryNavigation";
 export * from "./isTelemetryEnabled";
+export * from "./isFullLogOnSystemEnabled";
