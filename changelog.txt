@@ -8,17 +8,22 @@ Legend
 + : added
 - : removed
 
-2026-11-13 v14.5.0
+2026-12-15 v15.0.0
 -------------------
 + log: the session environment (client version, trm-core and trm-commons versions, Node.js, OS, OS user, hostname, command line with -p, -A and other secrets masked, plugins with versions, connection) is logged as debug messages at the first action: in the log file (cli_log) and in the full log saved on SAP
 * log: the plugin loading messages were lost, logged before the logger was created
 + fullLogOnSystem setting (default true): when disabled (`trm settings -s fullLogOnSystem=false`), the full log of an action is not saved on SAP; the action log (transaction /ATRM/LOG) is still written
-! trm-commons 5.8.0
++ install/update/import/uninstall: the tp logs of a failed import are saved in the client tmp folder (a new subfolder for each failure), the error tells where
 * publish: the GUI label of `--no-keep-manifest` read "Reuse manifest", but ticking it stopped reusing the previous release manifest; now "No manifest reuse"
 - publish: `-T`/`--target` option, publish transports always target the connected system itself
 + open SAP action locks an action could not release are released again when a command ends, before closing the system connection
++ install/uninstall: a failed import shows the first error lines of its tp logs
++ install/update/uninstall: in a client that doesn't allow transports, asks whether to continue without handling the customizing (without prompts, the install of a release with customizing fails unless `--no-cust-tr` is passed)
+! install: a failed post activity no longer rolls back the install, the summary lists the failed ones
+! publish: manifest values and customizing transports are carried over from the release installed on the system, instead of the registry `latest` (still used when the package isn't installed from that registry)
+! requires trm-server 8.2.0 and, for REST connections, trm-rest 7.2.0
 ! trm-core 11.5.0
-! trm-commons 5.6.0 (transport import and release progress)
+! trm-commons 5.8.0
 
 2026-11-10 v14.4.0
 -------------------
