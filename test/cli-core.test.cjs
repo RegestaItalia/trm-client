@@ -144,6 +144,32 @@ test('publish and pack map manifest engines, changelog and customizing arrays', 
     assert.ok(!commands.getCommandMetadata('pack').options.some(option => option.flags.includes('--drop-cust')));
 });
 
+test('publish and pack ship the license files, and reject paths that are not text files', async () => {
+    const input = mockAction('publish', { trmPackage: { manifest: { get: () => ({ name: 'demo', version: '1.0.0' }) } } });
+    const license = 'MIT License\r\n\r\nCopyright (c) 2014 José\r\n';
+    const licenseFile = path.join(tempDir, 'LICENSE');
+    const noticeFile = path.join(tempDir, 'NOTICE');
+    const binaryFile = path.join(tempDir, 'LICENSE.latin1');
+    fs.writeFileSync(licenseFile, license);
+    fs.writeFileSync(noticeFile, 'Third parties');
+    fs.writeFileSync(binaryFile, Buffer.from('Copyright \u00a9 2014', 'latin1'));
+    const run = async (name, ...argv) => {
+        const target = name === 'pack' ? ['demo', '1.0.0', path.join(tempDir, 'demo.trm')] : ['demo', '1.0.0', '--public'];
+        const { command, values } = parse(commands.Publish, name, [...target, '--no-prompts', ...argv]);
+        await command.handler.call(Object.assign(command, { args: values, registry, getRegistry: () => registry, getSystemPackages: async () => [] }));
+    };
+    for (const name of ['publish', 'pack']) {
+        await run(name, '--license-file', licenseFile, '--notice-file', noticeFile);
+        assert.equal(input().publishData.licenseText, license);
+        assert.equal(input().publishData.noticeText, 'Third parties');
+        await run(name);
+        assert.equal(input().publishData.licenseText, undefined);
+        assert.equal(input().publishData.noticeText, undefined);
+        await assert.rejects(run(name, '--license-file', path.join(tempDir, 'missing')), /--license-file: cannot read file/);
+        await assert.rejects(run(name, '--notice-file', binaryFile), /--notice-file: file .* is not UTF-8 text/);
+    }
+});
+
 test('install and publish forward the simulate flag', async () => {
     const installInput = mockAction('install', { manifest: { name: 'demo', version: '1.0.0' }, simulated: true });
     for (const [argv, simulate] of [[['demo', '--simulate'], true], [['demo'], undefined]]) {

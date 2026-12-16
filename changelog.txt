@@ -8,6 +8,11 @@ Legend
 + : added
 - : removed
 
+2026-12-16 v15.1.0
+-------------------
++ publish/pack: `--license-file` and `--notice-file`, text files shipped in the package as LICENSE and NOTICE, e.g. the original license of a redistributed project. Without them, the files are asked when the package has a license, and carried over from the previous release
+! trm-core 11.6.0
+
 2026-12-15 v15.0.0
 -------------------
 + log: the session environment (client version, trm-core and trm-commons versions, Node.js, OS, OS user, hostname, command line with -p, -A and other secrets masked, plugins with versions, connection) is logged as debug messages at the first action: in the log file (cli_log) and in the full log saved on SAP

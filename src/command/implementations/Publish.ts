@@ -24,6 +24,8 @@ export class Publish extends AbstractCommand {
         option("--git <git url>", { name: "git", label: "Git URL", description: "Release Git repository URL." }),
         option("--keywords <keywords>", { name: "keywords", label: "Keywords", description: "Release keywords, separated by commas.", multiple: true }),
         option("--license <license>", { name: "license", label: "License", description: "Release license." }),
+        option("--license-file <path>", { name: "licenseFile", label: "License file", description: "Text file with the original license, shipped in the package as LICENSE.", control: "file-picker", pickerType: "input" }),
+        option("--notice-file <path>", { name: "noticeFile", label: "Notice file", description: "Text file with attribution notices or third-party licenses, shipped in the package as NOTICE.", control: "file-picker", pickerType: "input" }),
         option("--website <website url>", { name: "website", label: "Website", description: "Release website URL." }),
         option("--dependencies <dependencies>", { name: "dependencies", label: "Dependencies", description: "Release dependencies as JSON, or a path to a JSON file.", control: "textarea" }),
         option("--sap-entries <sap entries>", { name: "sapEntries", label: "SAP entries", description: "Release SAP entries as JSON, or a path to a JSON file.", control: "textarea" }),
@@ -93,6 +95,9 @@ export class Publish extends AbstractCommand {
     }
 
     protected async handler(): Promise<void> {
+        //read first: an invalid file stops the command before any question
+        const licenseText = this.parseTextFileArg('licenseFile');
+        const noticeText = this.parseTextFileArg('noticeFile');
         var registry: AbstractRegistry;
         if (this.name === 'pack') {
             if (this.args.prompts) {
@@ -160,7 +165,9 @@ export class Publish extends AbstractCommand {
                 customizingTransports: this.parseArrayArg('cust'),
                 dropCustomizingTransports: this.parseArrayArg('dropCust'),
                 readme: this.parseTextArg('readme'),
-                changelog: this.parseTextArg('changelog')
+                changelog: this.parseTextArg('changelog'),
+                licenseText,
+                noticeText
             }
         });
         const manifest = result.trmPackage.manifest.get();

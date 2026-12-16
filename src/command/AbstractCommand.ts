@@ -9,6 +9,7 @@ import { RegistryAlias, authenticateRegistry, getDefaultRegistryAuthData } from 
 import { SystemAlias } from "../systemAlias";
 import chalk from "chalk";
 import { connect, pickRegistry } from "./prompts";
+import { isUtf8 } from "buffer";
 import { accessSync, existsSync, readFileSync, statSync } from "fs";
 import { AuthenticationType, Package } from "trm-registry-types";
 import { basename, dirname, resolve } from "path";
@@ -444,6 +445,27 @@ export abstract class AbstractCommand {
                 return this.args[name];
             }
         }
+    }
+
+    /**
+     * Content of the text file an option points to. Unlike {@link parseTextArg}, a value that isn't a readable
+     * UTF-8 file is an error: a mistyped path is never taken as the content.
+     */
+    public parseTextFileArg(name: string): string | undefined {
+        if (!this.args[name]) {
+            return undefined;
+        }
+        const option = name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
+        var content: Buffer;
+        try {
+            content = readFileSync(this.args[name]);
+        } catch (e) {
+            throw new Error(`Option --${option}: cannot read file "${this.args[name]}": ${e instanceof Error ? e.message : e}`);
+        }
+        if (!isUtf8(content)) {
+            throw new Error(`Option --${option}: file "${this.args[name]}" is not UTF-8 text.`);
+        }
+        return content.toString('utf8');
     }
 
     public parseJsonArg(name: string): any {
