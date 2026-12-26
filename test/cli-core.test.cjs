@@ -122,6 +122,24 @@ test('install import options are prompted only when not passed and prompts are e
     assert.deepEqual([imp.noLang, imp.noCust, installDevclass.skipNamespace], [false, false, true]);
 });
 
+test('follow prefix is left to trm-core unless passed', async () => {
+    const input = mockAction('install', { manifest: { name: 'demo', version: '1.0.0' } });
+    for (const [argv, expected] of [
+        [[], undefined],
+        [['--no-prompts'], undefined],
+        [['--follow-prefix'], true],
+        [['--no-prompts', '--follow-prefix', '--package-replacements', '[{"originalDevclass":"ZFOO","installDevclass":"ZBAR"}]'], true],
+        [['--no-follow-prefix'], false]
+    ]) {
+        const { command, values } = parse(commands.Install, 'install', ['demo', ...argv]);
+        await command.run(values, { registry, systemPackages });
+        assert.equal(input().installData.installDevclass.followPrefix, expected, argv.join(' '));
+    }
+    const programmatic = new commands.Install('install');
+    await programmatic.run({ package: 'demo' }, { registry, systemPackages });
+    assert.equal(input().installData.installDevclass.followPrefix, undefined);
+});
+
 test('publish and pack map manifest engines, changelog and customizing arrays', async () => {
     const input = mockAction('publish', { trmPackage: { manifest: { get: () => ({ name: 'demo', version: '1.0.0' }) } } });
     for (const name of ['publish', 'pack']) {

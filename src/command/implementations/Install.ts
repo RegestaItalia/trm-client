@@ -35,6 +35,8 @@ export class Install extends AbstractCommand {
         option("--namespace", { name: "namespace", label: "Customer namespace", description: "Import the customer namespace.", control: "checkbox" }),
         option("--no-namespace", { name: "namespace", label: "No customer namespace", description: "Don't import the customer namespace, without asking.", control: "checkbox", negated: true, guiRelevant: false }),
         option("--package-replacements <replacements>", { name: "packageReplacements", label: "Package replacements", description: "SAP package replacements as JSON, or a path to a JSON file.", control: "textarea" }),
+        option("--follow-prefix", { name: "followPrefix", label: "Follow prefix", description: "Name the SAP subpackages of a prefix package after its root package, without asking.", control: "checkbox", guiRelevant: false }),
+        option("--no-follow-prefix", { name: "followPrefix", label: "Don't follow prefix", description: "Choose the name of each SAP package of a prefix package, without asking.", control: "checkbox", negated: true, guiRelevant: false }),
         option("--landscape-tr-target <target>", { name: "landscapeTrTarget", label: "Landscape transport target", description: "TMS target for the generated landscape transport.", control: "transport-target-picker" }),
         option("--simulate", { name: "simulate", label: "Simulate", description: "Run every check and question of the install, then show what would change on the system without installing.", control: "checkbox" }),
         option("--no-prompts", { name: "prompts", label: "Prompts", description: "Disable prompts and use automatic decisions.", control: "checkbox", defaultValue: true, guiRelevant: false, negated: true })
@@ -361,6 +363,8 @@ export class Install extends AbstractCommand {
                     keepOriginal: this.args.keepOriginal,
                     transportLayer: this.args.transportLayer,
                     replacements: this.parseJsonArg('packageReplacements'),
+                    // not passed: trm-core asks, or uses its default without prompts
+                    followPrefix: this.args.followPrefix,
                     skipNamespace: this.askIfNotPassed('namespace') ? undefined : !this.args.namespace
                 },
                 skipPostActivities: this.args.skipPostActivities,

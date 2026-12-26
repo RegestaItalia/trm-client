@@ -8,6 +8,10 @@ Legend
 + : added
 - : removed
 
+Unreleased
+-------------------
++ install/update/import: `--follow-prefix` names the SAP subpackages of a prefix package after its root package, also without prompts (e.g. with a `--package-replacements` of the root only); `--no-follow-prefix` doesn't. Without them it's asked (requires the trm-core release with `installDevclass.followPrefix`)
+
 2026-12-23 v15.0.1
 -------------------
 + publish/pack: `--license-file` and `--notice-file`, text files shipped in the package as LICENSE and NOTICE, e.g. the original license of a redistributed project. Without them, the files are asked when the package has a license, and carried over from the previous release if its license is the same
