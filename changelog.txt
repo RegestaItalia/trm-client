@@ -8,9 +8,10 @@ Legend
 + : added
 - : removed
 
-Unreleased
+2026-12-29 v15.0.2
 -------------------
-+ install/update/import: `--follow-prefix` names the SAP subpackages of a prefix package after its root package, also without prompts (e.g. with a `--package-replacements` of the root only); `--no-follow-prefix` doesn't. Without them it's asked (requires the trm-core release with `installDevclass.followPrefix`)
++ install/update/import: `--follow-prefix` names the SAP subpackages of a prefix package after its root package, also without prompts (e.g. with a `--package-replacements` of the root only); `--no-follow-prefix` doesn't. Without them it's asked
+! trm-core 11.6.1
 
 2026-12-23 v15.0.1
 -------------------
