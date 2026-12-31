@@ -44,6 +44,14 @@ export class DistTag extends AbstractCommand {
             }
         }
     ];
+
+    // Extra arguments are an error here: "dist-tag rm <package> <version> <tag>" would
+    // otherwise take the version as the tag and drop the actual tag.
+    public register() {
+        this.command.allowExcessArguments(false);
+        super.register();
+    }
+
     protected async handler(): Promise<void> {
         if (this.subcommand === 'add') {
             await this.getRegistry().addDistTag(this.args.package, {

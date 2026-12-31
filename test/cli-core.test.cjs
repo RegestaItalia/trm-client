@@ -390,3 +390,16 @@ test('JSON options parse inline JSON and stop on invalid JSON', () => {
     assert.equal(parse({}, 'dependencies'), undefined);
     assert.throws(() => parse({ postActivities: '[{name' }, 'postActivities'), /Option --post-activities is neither valid JSON nor the path of a JSON file/);
 });
+
+test('dist-tag rejects extra arguments instead of dropping the tag', () => {
+    const run = argv => {
+        const program = new Command().exitOverride().configureOutput({ writeErr: () => {} });
+        const command = new commands.DistTag(program, 'dist-tag', null, 'rm');
+        command.register();
+        command.command.exitOverride().configureOutput({ writeErr: () => {} }).action(() => {});
+        program.parse(['node', 'trm', 'dist-tag', 'rm', ...argv]);
+        return command.command.args;
+    };
+    assert.deepEqual(run(['@acme/demo', 'rc']), ['@acme/demo', 'rc']);
+    assert.throws(() => run(['@acme/demo', '1.0.3-rc.0', 'rc']), { code: 'commander.excessArguments' });
+});
