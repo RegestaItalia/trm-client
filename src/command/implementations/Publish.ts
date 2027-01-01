@@ -3,7 +3,7 @@ import { AbstractRegistry, FileSystem, publish } from "trm-core";
 import { AbstractCommand } from "../AbstractCommand";
 import { getTempFolder } from "../../utils";
 import { valid } from "semver";
-import { extname, join } from "path";
+import { extname, join, resolve } from "path";
 import sanitize from "sanitize-filename";
 import { CommandMetadata } from "../metadata/CommandMetadata";
 import { argument, option } from "../metadata/helpers";
@@ -121,7 +121,7 @@ export class Publish extends AbstractCommand {
                 this.args.filename = this.args.filename + '.trm';
             }
             this.validateOutputFileArg(this.args.filename);
-            registry = new FileSystem(this.args.filename);
+            registry = new FileSystem(resolve(this.args.filename));
         } else {
             registry = this.getRegistry();
         }

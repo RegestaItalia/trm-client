@@ -166,7 +166,7 @@ export class Info extends AbstractCommand {
 
         //build client tree
         var clientChildrenTree: TreeLog[] = [{
-            text: `trm-client ${clientVersion} ${gte(clientLatest.localVersion, clientLatest.latestVersion) ? chalk.bgGreen('LATEST') : chalk.bold('v' + clientLatest.latestVersion + ' available')}`,
+            text: `trm-client ${clientVersion} ${!clientLatest ? chalk.bgGray('Can\'t fetch latest version') : gte(clientLatest.localVersion, clientLatest.latestVersion) ? chalk.bgGreen('LATEST') : chalk.bold('v' + clientLatest.latestVersion + ' available')}`,
             children: dependenciesTree
         }];
         if (nodeRfcPackage && nodeRfcPackage.version) {

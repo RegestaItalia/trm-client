@@ -74,9 +74,14 @@ export class GlobalContext {
         const latestVersionCache = this._cache.latestVersion;
         if (!this.isStringCacheEntryValid(latestVersionCache, this.getSettings().cliUpdateCheckCache)) {
             Logger.loading(`Cache expired, setting client latest version...`, true);
-            const version = (await getNpmPackageLatestVersion('trm-client')).latest;
-            Logger.log(`Client latest version set to ${version}`, true);
-            this.setCache('latestVersion', version);
+            //only used to suggest an update: without access to npm the command must still run
+            try {
+                const version = (await getNpmPackageLatestVersion('trm-client')).latest;
+                Logger.log(`Client latest version set to ${version}`, true);
+                this.setCache('latestVersion', version);
+            } catch (e) {
+                Logger.log(`Couldn't check the client latest version: ${e instanceof Error ? e.message : String(e)}`, true);
+            }
         }
         //load plugins
         if (!this._pluginsLoaded) {

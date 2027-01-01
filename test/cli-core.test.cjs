@@ -87,6 +87,26 @@ test('import resolves an extensionless local artifact and uses install options',
     assert.equal(input().contextData.noInquirer, true);
 });
 
+test('pack and import accept a file name without a path', async () => {
+    const importInput = mockAction('install', { manifest: { name: 'demo', version: '1.0.0' } });
+    const packInput = mockAction('publish', { trmPackage: { manifest: { get: () => ({ name: 'demo', version: '1.0.0' }) } } });
+    const cwd = process.cwd();
+    process.chdir(tempDir);
+    try {
+        fs.writeFileSync('bare.trm', 'artifact');
+        const imported = parse(commands.Install, 'import', ['bare.trm', '--no-prompts']);
+        await imported.command.run(imported.values, { systemPackages });
+        const packed = parse(commands.Publish, 'pack', ['demo', '1.0.0', 'bare.trm', '--no-prompts']);
+        await packed.command.run(packed.values, { systemPackages });
+        for (const input of [importInput(), packInput()]) {
+            assert.equal(input.packageData.registry.name, 'bare.trm');
+            assert.equal(input.packageData.registry.endpoint, process.cwd());
+        }
+    } finally {
+        process.chdir(cwd);
+    }
+});
+
 test('install import options are prompted only when not passed and prompts are enabled', async () => {
     const input = mockAction('install', { manifest: { name: 'demo', version: '1.0.0' } });
     const run = async argv => {
