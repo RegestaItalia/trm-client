@@ -13,6 +13,7 @@ Legend
 * every command failed when npm was unreachable, as the client looks up its latest version at startup: the failure is logged as a debug message and the command goes on (5 seconds timeout)
 * pack/import: a file name without a path (e.g. `trm import demo.trm`) was refused as an invalid file path
 * dist-tag: extra arguments are refused (was: `trm dist-tag rm <package> <version> <tag>` took the version as the tag and ignored the actual tag)
+! trm-core 11.6.3
 ! trm-commons 5.8.1
 
 2026-12-31 v15.0.3
