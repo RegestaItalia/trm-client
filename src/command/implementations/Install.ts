@@ -6,7 +6,7 @@ import os from "node:os";
 import { spawn } from "node:child_process";
 import { Lockfile } from "trm-core/dist/lockfile";
 import { existsSync } from "node:fs";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { CommandMetadata } from "../metadata/CommandMetadata";
 import { argument, option } from "../metadata/helpers";
 
@@ -323,7 +323,7 @@ export class Install extends AbstractCommand {
                 this.args.filename = this.args.filename + '.trm';
             }
             this.validateInputFileArg(this.args.filename);
-            registry = new FileSystem(this.args.filename);
+            registry = new FileSystem(resolve(this.args.filename));
         } else {
             registry = this.getRegistry();
         }
