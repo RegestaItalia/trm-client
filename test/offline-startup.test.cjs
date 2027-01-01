@@ -8,14 +8,12 @@ const axios = require('axios');
 // settings and cache are read from an empty folder, never from the user's
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'trm-offline-test-'));
 process.env.APPDATA = home;
-const { ConsoleLogger, Logger, Plugin } = require('trm-commons');
+const { Plugin } = require('trm-commons');
 const { GlobalContext } = require('../dist/utils/GlobalContext');
 const { checkCliUpdate } = require('../dist/utils/checkCliUpdate');
 
 test('the client starts when npm is unreachable', async () => {
     const originals = { get: axios.get, load: Plugin.load, call: Plugin.call };
-    const logger = Logger.logger;
-    Logger.logger = new ConsoleLogger(true);
     let timeout;
     axios.get = async (_url, config) => {
         timeout = config.timeout;
@@ -37,7 +35,6 @@ test('the client starts when npm is unreachable', async () => {
             GlobalContext.getInstance = getInstance;
         }
     } finally {
-        Logger.logger = logger;
         axios.get = originals.get;
         Plugin.load = originals.load;
         Plugin.call = originals.call;

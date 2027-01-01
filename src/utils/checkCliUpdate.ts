@@ -28,6 +28,6 @@ export async function checkCliUpdate(print: boolean): Promise<CliVersionStatus> 
             localVersion
         }
     } catch (e) {
-        Logger.error(e instanceof Error ? e.message : String(e), true);
+        Logger.error(e, true);
     }
 }
